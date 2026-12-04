@@ -1,17 +1,17 @@
 /* Service Worker · Bipa etiquetas (rutas 100% relativas para GitHub Pages) */
-const CACHE_NAME = 'bipa-lotes-v16';
+const CACHE_NAME = 'bipa-lotes-v17';
 
 const APP_ASSETS = [
   './',
   './index.html',
   './manifest.json',
-  './css/styles.css',
-  './js/auth.js',
-  './js/catalog.js',
-  './js/storage.js',
-  './js/zpl.js',
-  './js/zebra-usb.js',
-  './js/app.js',
+  './css/styles.css?v=17',
+  './js/auth.js?v=17',
+  './js/catalog.js?v=17',
+  './js/storage.js?v=17',
+  './js/zpl.js?v=17',
+  './js/zebra-usb.js?v=17',
+  './js/app.js?v=17',
   './assets/logo-bipa.png',
   './assets/favicon.png',
   './assets/apple-touch-icon.png',
@@ -37,9 +37,10 @@ self.addEventListener('activate', function (event) {
           .filter(function (k) { return k !== CACHE_NAME; })
           .map(function (k) { return caches.delete(k); })
       );
+    }).then(function () {
+      return self.clients.claim();
     })
   );
-  self.clients.claim();
 });
 
 self.addEventListener('fetch', function (event) {
@@ -48,9 +49,15 @@ self.addEventListener('fetch', function (event) {
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
 
-  event.respondWith(
-    caches.match(event.request).then(function (cached) {
-      const networkFetch = fetch(event.request)
+  const isCodeOrDoc =
+    event.request.mode === 'navigate' ||
+    /\.(html|js|css|json)$/i.test(url.pathname) ||
+    url.pathname.endsWith('/');
+
+  if (isCodeOrDoc) {
+    // Network-first para HTML/JS/CSS/JSON: evita mezclar index.html nuevo con catalog.js viejo
+    event.respondWith(
+      fetch(event.request)
         .then(function (response) {
           if (response && response.status === 200 && response.type === 'basic') {
             const copy = response.clone();
@@ -61,10 +68,25 @@ self.addEventListener('fetch', function (event) {
           return response;
         })
         .catch(function () {
-          return cached;
-        });
+          return caches.match(event.request);
+        })
+    );
+    return;
+  }
 
-      return cached || networkFetch;
+  // Cache-first para imágenes y recursos estáticos
+  event.respondWith(
+    caches.match(event.request).then(function (cached) {
+      if (cached) return cached;
+      return fetch(event.request).then(function (response) {
+        if (response && response.status === 200 && response.type === 'basic') {
+          const copy = response.clone();
+          caches.open(CACHE_NAME).then(function (cache) {
+            cache.put(event.request, copy);
+          });
+        }
+        return response;
+      });
     })
   );
 });

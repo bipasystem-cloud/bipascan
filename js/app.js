@@ -1264,7 +1264,17 @@
 
   function registerServiceWorker() {
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
-      navigator.serviceWorker.register('./sw.js').catch(function () {});
+      let reloading = false;
+      navigator.serviceWorker.addEventListener('controllerchange', function () {
+        if (reloading) return;
+        reloading = true;
+        window.location.reload();
+      });
+      navigator.serviceWorker.register('./sw.js').then(function (reg) {
+        if (reg && typeof reg.update === 'function') {
+          reg.update().catch(function () {});
+        }
+      }).catch(function () {});
     }
   }
 
