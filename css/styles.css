@@ -988,6 +988,13 @@ body.role-operator #thermalLabel .thermal-lot-row {
 .thermal-label.is-preset-50x30.has-subtitle .thermal-lot-row:not(:first-child) .thermal-field-val {
   font-size: 2.8cqw;
 }
+.thermal-label.is-preset-50x30.is-simple-template .thermal-lot-title {
+  font-size: 5cqw;
+  margin-bottom: 0.4cqw;
+}
+.thermal-label.is-preset-50x30.is-simple-template .thermal-simple-weight {
+  font-size: 3.9cqw;
+}
 
 /* Vista previa Código de Barras (1 o 2x2) */
 .thermal-barcode-layout {
@@ -1211,6 +1218,16 @@ body.role-operator #thermalLabel .thermal-lot-row {
 
 .segmented-three {
   grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.segmented-four {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (min-width: 480px) {
+  .segmented-four {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }
 
 .segmented-btn {

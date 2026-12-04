@@ -9,6 +9,7 @@
     aromas: 'Aromas',
     intenciones: 'Intenciones',
     packx2: 'Pack x2',
+    dedicatorias: 'Dedicatorias',
     solo_aroma: 'Solo Aroma',
     solo_aroma_240: 'Aroma 240 g',
     muestras: 'Muestras MM',
@@ -242,7 +243,7 @@
     const prod = BipaCatalog.getById(formState.productId, admin);
     if (!admin && prod.id !== formState.productId) {
       selectProduct(prod.id, false);
-    } else if (!admin && activeCategory !== 'aromas' && activeCategory !== 'intenciones' && activeCategory !== 'packx2') {
+    } else if (!admin && activeCategory !== 'aromas' && activeCategory !== 'intenciones' && activeCategory !== 'packx2' && activeCategory !== 'dedicatorias') {
       selectProduct(BipaCatalog.getFirstByCategory('aromas', false).id, false);
     } else {
       renderCategoryTabs();

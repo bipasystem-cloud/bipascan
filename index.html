@@ -166,8 +166,8 @@
           <span id="catalogCount" class="meta-chip">12 de 12</span>
         </div>
 
-        <!-- 3 pestañas principales (Encargado y Admin) -->
-        <div id="catalogTabs" class="segmented segmented-three" role="tablist" aria-label="Categorías principales">
+        <!-- 4 pestañas principales (Encargado y Admin) -->
+        <div id="catalogTabs" class="segmented segmented-four" role="tablist" aria-label="Categorías principales">
           <button type="button" class="segmented-btn is-active" role="tab" aria-selected="true" data-category="aromas">
             <span class="segmented-title">Aromas</span>
             <span class="segmented-sub">12 fragancias</span>
@@ -179,6 +179,10 @@
           <button type="button" class="segmented-btn" role="tab" aria-selected="false" data-category="packx2">
             <span class="segmented-title">Pack x2</span>
             <span class="segmented-sub">15 combos</span>
+          </button>
+          <button type="button" class="segmented-btn" role="tab" aria-selected="false" data-category="dedicatorias">
+            <span class="segmented-title">Dedicatorias</span>
+            <span class="segmented-sub">3 etiquetas</span>
           </button>
         </div>
 
@@ -388,15 +392,15 @@
             </div>
           </div>
 
-          <!-- Modo SIMPLE (Solo Aroma, 240 g, Muestras MM, Mechas) -->
+          <!-- Modo SIMPLE (Solo Aroma, 240 g, Muestras MM, Mechas, Dedicatorias) -->
           <div id="groupSimpleFields" class="pack-fields" hidden>
             <div class="field">
               <label for="inputSimpleTitle" class="field-label">Texto en la etiqueta</label>
               <input id="inputSimpleTitle" type="text" class="field-input" maxlength="48" autocomplete="off" spellcheck="false">
             </div>
             <div class="field">
-              <label for="inputSimpleWeight" class="field-label">Peso / subtítulo opcional (ej. 240 g)</label>
-              <input id="inputSimpleWeight" type="text" class="field-input" maxlength="24" autocomplete="off" spellcheck="false">
+              <label for="inputSimpleWeight" class="field-label">Subtítulo / De / Peso opcional (ej. De: Productos Bipa o 240 g)</label>
+              <input id="inputSimpleWeight" type="text" class="field-input" maxlength="36" autocomplete="off" spellcheck="false">
             </div>
           </div>
 
