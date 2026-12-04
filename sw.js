@@ -1,17 +1,17 @@
 /* Service Worker · Bipa etiquetas (rutas 100% relativas para GitHub Pages) */
-const CACHE_NAME = 'bipa-lotes-v17';
+const CACHE_NAME = 'bipa-lotes-v18';
 
 const APP_ASSETS = [
   './',
   './index.html',
   './manifest.json',
-  './css/styles.css?v=17',
-  './js/auth.js?v=17',
-  './js/catalog.js?v=17',
-  './js/storage.js?v=17',
-  './js/zpl.js?v=17',
-  './js/zebra-usb.js?v=17',
-  './js/app.js?v=17',
+  './css/styles.css?v=18',
+  './js/auth.js?v=18',
+  './js/catalog.js?v=18',
+  './js/storage.js?v=18',
+  './js/zpl.js?v=18',
+  './js/zebra-usb.js?v=18',
+  './js/app.js?v=18',
   './assets/logo-bipa.png',
   './assets/favicon.png',
   './assets/apple-touch-icon.png',

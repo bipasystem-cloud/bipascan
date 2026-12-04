@@ -2030,3 +2030,74 @@ body.role-operator #thermalLabel .thermal-lot-row {
     grid-template-columns: 1fr;
   }
 }
+
+/* Hoja de impresión directa para PC (Windows / Mac con driver ZDesigner) */
+.pc-print-sheet {
+  display: none;
+}
+
+@media print {
+  html,
+  body {
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .role-screen,
+  .app-shell,
+  .zoom-modal,
+  .toast {
+    display: none !important;
+  }
+
+  .pc-print-sheet {
+    display: block !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+  }
+
+  .pc-print-label {
+    width: var(--print-w-mm, 56mm) !important;
+    height: var(--print-h-mm, 30mm) !important;
+    max-width: none !important;
+    margin: 0 !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+    overflow: hidden !important;
+    box-sizing: border-box !important;
+    container-type: inline-size;
+    break-inside: avoid;
+    page-break-inside: avoid;
+    break-after: page;
+    page-break-after: always;
+  }
+
+  .pc-print-label:last-child {
+    break-after: auto;
+    page-break-after: auto;
+  }
+
+  .pc-print-label .thermal-logo-img {
+    filter: grayscale(100%) contrast(175%);
+  }
+
+  .pc-print-label .thermal-divider {
+    background: #000000 !important;
+  }
+
+  .pc-print-label .thermal-lot-title,
+  .pc-print-label .thermal-lot-subtitle,
+  .pc-print-label .thermal-simple-weight,
+  .pc-print-label .thermal-ship-line,
+  .pc-print-label .thermal-field-key,
+  .pc-print-label .thermal-field-val {
+    color: #000000 !important;
+  }
+}

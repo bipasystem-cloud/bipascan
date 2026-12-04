@@ -135,6 +135,9 @@
     btnPrintUsb: document.getElementById('btnPrintUsb'),
     btnPrintUsbLabel: document.getElementById('btnPrintUsbLabel'),
     btnPrintUsbSub: document.getElementById('btnPrintUsbSub'),
+    btnPrintPc: document.getElementById('btnPrintPc'),
+    btnPrintPcLabel: document.getElementById('btnPrintPcLabel'),
+    btnPrintPcSub: document.getElementById('btnPrintPcSub'),
     btnPrintRawbt: document.getElementById('btnPrintRawbt'),
 
     calibrationPanel: document.getElementById('calibrationPanel'),
@@ -152,11 +155,13 @@
     speedValue: document.getElementById('speedValue'),
     btnToggleZpl: document.getElementById('btnToggleZpl'),
     btnCopyZpl: document.getElementById('btnCopyZpl'),
+    btnDownloadZpl: document.getElementById('btnDownloadZpl'),
     zplCodeContainer: document.getElementById('zplCodeContainer'),
     zplStats: document.getElementById('zplStats'),
     zplCodeOutput: document.getElementById('zplCodeOutput'),
     btnResetCalibration: document.getElementById('btnResetCalibration'),
 
+    pcPrintSheet: document.getElementById('pcPrintSheet'),
     toast: document.getElementById('toast')
   };
 
@@ -811,6 +816,12 @@
         formState.quantity > 1
           ? 'Imprimir ' + formState.quantity + ' etiquetas en Zebra'
           : 'Imprimir en Zebra';
+      els.btnPrintPcLabel.textContent =
+        formState.quantity > 1
+          ? 'Imprimir ' + formState.quantity + ' desde PC'
+          : 'Imprimir desde PC';
+      els.btnPrintPcSub.textContent =
+        'Driver de Windows / Mac · ' + calibration.widthMm + ' × ' + calibration.heightMm + ' mm';
     }
 
     if (!els.zplCodeContainer.hidden && isAdmin()) {
@@ -873,8 +884,8 @@
     if (!BipaZebraUSB.isWebUsbSupported()) {
       showAlert(
         isAdmin()
-          ? 'Este navegador no soporta WebUSB. Usa Google Chrome en Android (HTTPS) o pulsa «Imprimir vía RawBT».'
-          : 'Este navegador no soporta WebUSB. Abre la app en Google Chrome desde Android con el cable USB OTG conectado.',
+          ? 'Este navegador no soporta WebUSB. En PC usa «Imprimir desde PC»; en Android usa Chrome (USB OTG) o «Imprimir vía RawBT».'
+          : 'Este navegador no soporta WebUSB. Si estás en computadora, usa «Imprimir desde PC»; en Android abre en Chrome con USB OTG.',
         'warning'
       );
       return;
@@ -884,7 +895,7 @@
       try {
         await BipaZebraUSB.connect({ broadMode: false });
       } catch (err) {
-        showAlert(err.message, 'error');
+        showAlert(err.message + ' Si estás en PC Windows con driver ZDesigner, usa «Imprimir desde PC».', 'error');
         return;
       }
     }
@@ -926,6 +937,86 @@
     } catch (err) {
       showAlert('No se pudo abrir RawBT: ' + err.message, 'error');
     }
+  }
+
+  function updateDynamicPrintPageStyle(widthMm, heightMm) {
+    let styleEl = document.getElementById('dynamicPrintPageStyle');
+    if (!styleEl) {
+      styleEl = document.createElement('style');
+      styleEl.id = 'dynamicPrintPageStyle';
+      document.head.appendChild(styleEl);
+    }
+    styleEl.textContent = '@page { size: ' + widthMm + 'mm ' + heightMm + 'mm; margin: 0; }';
+  }
+
+  function clearPcPrintSheet() {
+    if (els.pcPrintSheet) {
+      els.pcPrintSheet.innerHTML = '';
+    }
+  }
+
+  function handlePrintPc() {
+    hideAlert();
+    readFormStateFromInputs();
+    const batch = renderLivePreview();
+
+    const widthMm = calibration.widthMm;
+    const heightMm = calibration.heightMm;
+    const dotsPerMm = (Number(calibration.dpi) === 300 ? 300 : 203) / 25.4;
+    const offXmm = (Number(calibration.offsetX) || 0) / dotsPerMm;
+    const offYmm = (Number(calibration.offsetY) || 0) / dotsPerMm;
+    const copies = Math.max(1, Math.min(200, batch.count || 1));
+
+    updateDynamicPrintPageStyle(widthMm, heightMm);
+    clearPcPrintSheet();
+
+    const fragment = document.createDocumentFragment();
+    for (let i = 0; i < copies; i++) {
+      const clone = els.zoomThermalLabel.cloneNode(true);
+      clone.removeAttribute('id');
+      clone.querySelectorAll('[id]').forEach(function (node) {
+        node.removeAttribute('id');
+      });
+      clone.classList.add('pc-print-label');
+      clone.style.setProperty('--print-w-mm', widthMm + 'mm');
+      clone.style.setProperty('--print-h-mm', heightMm + 'mm');
+      clone.style.width = widthMm + 'mm';
+      clone.style.height = heightMm + 'mm';
+      if (offXmm !== 0 || offYmm !== 0) {
+        const inner = clone.querySelector('.thermal-standard-layout, .thermal-barcode-layout');
+        if (inner) {
+          inner.style.transform = 'translate(' + offXmm.toFixed(2) + 'mm, ' + offYmm.toFixed(2) + 'mm)';
+        }
+      }
+      fragment.appendChild(clone);
+    }
+    els.pcPrintSheet.appendChild(fragment);
+
+    window.print();
+  }
+
+  async function handleDownloadZpl() {
+    if (!isAdmin()) return;
+    await BipaZPL.loadLogo('./assets/logo-bipa.png');
+    const batch = BipaZPL.generateLotZpl(formState, calibration);
+    const slug = String(batch.title || 'etiqueta')
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+      .slice(0, 32) || 'etiqueta';
+    const filename = 'bipa-' + slug + '-' + batch.count + 'x.zpl';
+    const blob = new Blob([batch.zpl], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    showToast('Descargado: ' + filename);
   }
 
   async function handleCopyZpl() {
@@ -1180,7 +1271,9 @@
 
     // Impresión
     els.btnPrintUsb.addEventListener('click', handlePrintUsb);
+    els.btnPrintPc.addEventListener('click', handlePrintPc);
     els.btnPrintRawbt.addEventListener('click', handlePrintRawbt);
+    window.addEventListener('afterprint', clearPcPrintSheet);
 
     // Calibración: Presets de papel (50x20 / 50x30) y DPI (Admin)
     [els.btnPreset50x20, els.btnPreset50x30].forEach(function (btn) {
@@ -1252,6 +1345,7 @@
       }
     });
     els.btnCopyZpl.addEventListener('click', handleCopyZpl);
+    els.btnDownloadZpl.addEventListener('click', handleDownloadZpl);
 
     els.btnResetCalibration.addEventListener('click', function () {
       if (!isAdmin()) return;
