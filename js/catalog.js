@@ -25,7 +25,7 @@
     { id: 'aromas', label: 'Aromas', count: 12, adminOnly: false, template: 'lot' },
     { id: 'intenciones', label: 'Intenciones', count: 4, adminOnly: false, template: 'lot' },
     { id: 'packx2', label: 'Pack x2', count: 15, adminOnly: false, template: 'lot' },
-    { id: 'dedicatorias', label: 'Dedicatorias', count: 3, adminOnly: false, template: 'simple' },
+    { id: 'dedicatorias', label: 'Dedicatorias', count: 4, adminOnly: false, template: 'simple' },
     { id: 'solo_aroma', label: 'Solo Aroma', count: 12, adminOnly: true, template: 'simple' },
     { id: 'solo_aroma_240', label: 'Aroma 240 g', count: 12, adminOnly: true, template: 'simple' },
     { id: 'muestras', label: 'Muestras MM', count: 14, adminOnly: true, template: 'simple' },
@@ -156,11 +156,12 @@
     });
   });
 
-  // 3B. ETIQUETAS DEDICATORIAS / REGALO (3) — Encargado y Admin
+  // 3B. ETIQUETAS DEDICATORIAS / REGALO (4) — Encargado y Admin
   [
-    { sourceId: 1, name: 'Para: Yusty' },
-    { sourceId: 2, name: 'Para: Dimas' },
-    { sourceId: 3, name: 'Para: Jannerit' }
+    { sourceId: 1, name: 'Para: Yusty', from: 'De: Productos Bipa' },
+    { sourceId: 2, name: 'Para: Dimas', from: 'De: Productos Bipa' },
+    { sourceId: 3, name: 'Para: Jannerit', from: 'De: Productos Bipa' },
+    { sourceId: 4, name: 'Para Red Vital', from: 'De Arez Aromatic Candle' }
   ].forEach(function (ded) {
     PRODUCTS_LIST.push({
       id: 'dedicatoria-' + ded.sourceId,
@@ -172,7 +173,7 @@
       moment: 'Regalo',
       name: ded.name,
       labelTitle: ded.name,
-      weightText: 'De: Productos Bipa',
+      weightText: ded.from,
       compactLogo: true
     });
   });
